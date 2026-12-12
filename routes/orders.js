@@ -2,37 +2,33 @@ const express = require('express');
 const router = express.Router();
 const Order = require('../models/Order');
 
-// Create order
+// POST: Create a new order
 router.post('/', async (req, res) => {
   try {
-    const { items } = req.body;
-    const totalAmount = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const order = await Order.create({ ...req.body, totalAmount });
-    res.status(201).json(order);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
+    const { items, totalAmount, trxId } = req.body;
+    
+    const newOrder = new Order({
+      items,
+      totalAmount,
+      trxId, // bKash TrxID
+      paymentStatus: 'pending'
+    });
+
+    const savedOrder = await newOrder.save();
+    res.status(201).json(savedOrder);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
 });
 
-// Update order status (for manual payment verification)
-router.patch('/:id/status', async (req, res) => {
-  try {
-    const order = await Order.findByIdAndUpdate(
-      req.params.id,
-      { paymentStatus: req.body.paymentStatus, trxId: req.body.trxId },
-      { new: true }
-    );
-    if (!order) return res.status(404).json({ error: 'Order not found' });
-    res.json(order);
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
-});
-
-// Get all orders (admin view)
+// GET: Fetch all orders (For your admin backend to review payments)
 router.get('/', async (req, res) => {
-  const orders = await Order.find().sort({ createdAt: -1 });
-  res.json(orders);
+  try {
+    const orders = await Order.find();
+    res.json(orders);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
 });
 
 module.exports = router;
