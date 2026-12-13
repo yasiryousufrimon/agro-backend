@@ -4,26 +4,25 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 
-// Secret key for JWT (In real app, put this in .env file)
 const JWT_SECRET = 'your_super_secret_key_123';
 
-// POST: Register a new user
+// POST: Register
 router.post('/register', async (req, res) => {
   try {
-    const { name, phone, password } = req.body;
+    const { name, phone, email, password } = req.body;
 
-    // Check if user exists
-    let user = await User.findOne({ phone });
-    if (user) return res.status(400).json({ message: 'Phone number already registered' });
+    // Check if user exists by phone or email
+    let user = await User.findOne({ $or: [{ phone }, { email }] });
+    if (user) {
+      return res.status(400).json({ message: 'User already exists with this phone or email' });
+    }
 
-    // Hash password
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    // Create user
-    user = new User({ name, phone, password: hashedPassword });
+    user = new User({ name, phone, email, password: hashedPassword });
     await user.save();
-
+    
     res.status(201).json({ message: 'User registered successfully' });
   } catch (error) {
     res.status(500).json({ message: error.message });
@@ -33,19 +32,19 @@ router.post('/register', async (req, res) => {
 // POST: Login
 router.post('/login', async (req, res) => {
   try {
-    const { phone, password } = req.body;
+    const { identifier, password } = req.body; // identifier is either phone or email
 
-    // Check user
-    const user = await User.findOne({ phone });
+    // Find by phone OR email
+    const user = await User.findOne({
+      $or: [{ phone: identifier }, { email: identifier }]
+    });
+
     if (!user) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // Check password
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) return res.status(400).json({ message: 'Invalid credentials' });
 
-    // Create Token
     const token = jwt.sign({ id: user._id, role: user.role }, JWT_SECRET, { expiresIn: '1d' });
-
     res.json({ token, user: { id: user._id, name: user.name, role: user.role } });
   } catch (error) {
     res.status(500).json({ message: error.message });
