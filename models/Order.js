@@ -1,5 +1,11 @@
 const mongoose = require('mongoose');
+
 const orderSchema = new mongoose.Schema({
+  farmer: { 
+    type: mongoose.Schema.Types.ObjectId, 
+    ref: 'User', 
+    required: true // Every order must belong to a user
+  },
   items: [{ productId: String, variant: String, qty: Number, price: Number }],
   totalAmount: Number,
   paymentStatus: { 
@@ -9,4 +15,5 @@ const orderSchema = new mongoose.Schema({
   },
   trxId: String
 }, { timestamps: true });
+
 module.exports = mongoose.model('Order', orderSchema);
