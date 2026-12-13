@@ -31,4 +31,30 @@ router.get('/', async (req, res) => {
   }
 });
 
+// PUT: Update order status (Admin action)
+router.put('/:id/status', async (req, res) => {
+  try {
+    const { paymentStatus } = req.body;
+    
+    // Validate status
+    if (!['pending', 'paid', 'credit_approved', 'credit_repaid'].includes(paymentStatus)) {
+      return res.status(400).json({ message: 'Invalid payment status' });
+    }
+
+    const updatedOrder = await Order.findByIdAndUpdate(
+      req.params.id,
+      { paymentStatus },
+      { new: true } // Returns the updated document
+    );
+
+    if (!updatedOrder) {
+      return res.status(404).json({ message: 'Order not found' });
+    }
+
+    res.json(updatedOrder);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+});
+
 module.exports = router;
