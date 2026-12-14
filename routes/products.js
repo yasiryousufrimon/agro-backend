@@ -34,16 +34,17 @@ router.post('/', verifyAdmin, upload.single('image'), async (req, res) => {
     console.log("Body received:", req.body); // This will help us debug
 
     // req.file contains the Cloudinary URL
-    const imageUrl = req.file ? req.file.path : ''; 
+    const imageUrl = req.file ? req.file.path : '';
 
     const productData = {
       name: req.body.name,
       category: req.body.category,
+      description: req.body.description,
       supplier: req.body.supplier,
       isCreditEligible: req.body.isCreditEligible === 'true',
       imageUrl: imageUrl,
       // Since FormData sends nested arrays as JSON strings, we parse them
-      variants: JSON.parse(req.body.variants) 
+      variants: JSON.parse(req.body.variants)
     };
 
     const product = new Product(productData);
