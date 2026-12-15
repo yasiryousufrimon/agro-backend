@@ -38,13 +38,13 @@ router.post('/', verifyAdmin, upload.single('image'), async (req, res) => {
 
     const productData = {
       name: req.body.name,
+      nameBn: req.body.nameBn,                    
       category: req.body.category,
       description: req.body.description,
-      descriptionBn: req.body.descriptionBn,
+      descriptionBn: req.body.descriptionBn,      
       supplier: req.body.supplier,
       isCreditEligible: req.body.isCreditEligible === 'true',
       imageUrl: imageUrl,
-      // Since FormData sends nested arrays as JSON strings, we parse them
       variants: JSON.parse(req.body.variants)
     };
 
